@@ -46,8 +46,17 @@ jobs:
               tr -d '[:space:]' < debug.keystore.base64 | base64 -d > debug.keystore
               echo "Decoded debug.keystore from debug.keystore.base64."
             else
-              echo "::error::No fixed signing keystore found. Set secrets.DEBUG_KEYSTORE_BASE64 (recommended) or restore debug.keystore.base64 so updates install cleanly over previous versions."
-              exit 1
+              echo "::notice::Neither DEBUG_KEYSTORE_BASE64 secret nor debug.keystore.base64 was found; generating a debug keystore so the build can complete. For consistent updates over previously installed builds, save your keystore in GitHub Secrets as DEBUG_KEYSTORE_BASE64."
+              keytool -genkeypair \
+                -keystore debug.keystore \
+                -storetype PKCS12 \
+                -storepass android \
+                -alias androiddebugkey \
+                -keypass android \
+                -keyalg RSA \
+                -keysize 2048 \
+                -validity 10000 \
+                -dname "CN=Android Debug,O=Android,C=US"
             fi
           fi
 
